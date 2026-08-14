@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bruno da Silva Santos — Infraestrutura, Cloud e IT Operations</title>
+<meta name="description" content="Analista de Infraestrutura e Suporte Técnico em São Paulo. Microsoft 365, Entra ID, Active Directory, Windows Server, redes e segurança. Ambiente multicliente com 40 empresas e 350 usuários.">
+<meta name="author" content="Bruno da Silva Santos">
+<meta name="theme-color" content="#070A0F">
+<link rel="canonical" href="https://brunosantos-it.github.io/">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://brunosantos-it.github.io/">
+<meta property="og:title" content="Bruno da Silva Santos — Infraestrutura, Cloud e IT Operations">
+<meta property="og:description" content="Analista de Infraestrutura e Suporte Técnico. Microsoft 365, Entra ID, Active Directory, redes e segurança em ambiente multicliente.">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<noscript><style>.rv{opacity:1!important;transform:none!important}#boot{display:none!important}</style></noscript>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070A0F'/%3E%3Ctext x='32' y='43' font-family='monospace' font-size='30' font-weight='700' fill='%234F8EF7' text-anchor='middle'%3Ebs%3C/text%3E%3C/svg%3E">
+
+<style>
+/* ═══════════════════════════════════════════════════════════
+   SISTEMA DE DESIGN
+   Conceito: painel de status de serviços (o artefato nativo
+   da profissão). Indicador verde = opera hoje; cinza = anterior.
+   Tipografia: IBM Plex (mesma do currículo) + Space Grotesk.
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  /* superfícies */
+  --void:      #070A0F;
+  --panel:     #0D131C;
+  --panel-2:   #121A25;
+  --panel-3:   #172232;
+  --line:      rgba(255,255,255,.07);
+  --line-2:    rgba(255,255,255,.12);
+  --line-hi:   rgba(79,142,247,.42);
+
+  /* acento (paleta original preservada) */
+  --blue:      #4F8EF7;
+  --blue-hi:   #7DB0FF;
+  --cyan:      #38BDF8;
+  --blue-a08:  rgba(79,142,247,.08);
+  --blue-a14:  rgba(79,142,247,.14);
+  --blue-a30:  rgba(79,142,247,.30);
+
+  /* sinais — carregam significado, não decoram */
+  --ok:        #34D399;   /* opera hoje */
+  --ok-a:      rgba(52,211,153,.14);
+  --prev:      #64748B;   /* experiência anterior */
+
+  /* texto */
+  --ink:       #E8EDF5;
+  --ink-2:     #93A3BC;
+  --ink-3:     #5A6C86;
+  --ink-4:     #3A485C;
+
+  /* tipografia */
+  --display:   "Space Grotesk", "IBM Plex Sans", sans-serif;
+  --sans:      "IBM Plex Sans", system-ui, sans-serif;
+  --mono:      "IBM Plex Mono", ui-monospace, monospace;
+
+  /* forma */
+  --r:   10px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+
+  --ease:     cubic-bezier(.4,0,.2,1);
+  --ease-out: cubic-bezier(.16,1,.3,1);
+
+  --gut: clamp(20px, 5vw, 64px);
+  --maxw: 1180px;
+  --bar-h: 30px;
+  --nav-h: 62px;
+}
+
+*,*::before,*::after{ margin:0; padding:0; box-sizing:border-box }
+html{
+  scroll-behavior:smooth; -webkit-text-size-adjust:100%;
+  scroll-padding-top:calc(var(--bar-h) + var(--nav-h) + 18px);
+}
+body{
+  background:var(--void); color:var(--ink);
+  font-family:var(--sans); font-size:16px; line-height:1.65;
+  font-weight:400; overflow-x:clip;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+body.lock{ overflow:hidden }
+img{ max-width:100%; display:block }
+a{ color:inherit; text-decoration:none }
+button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer }
+::selection{ background:var(--blue-a30); color:#fff }
+
+:focus-visible{
+  outline:2px solid var(--blue-hi); outline-offset:3px; border-radius:4px;
+}
+
+/* ─────────── ambiente de fundo ─────────── */
+.amb{ position:fixed; inset:0; pointer-events:none; z-index:0; contain:strict }
+.amb::before,.amb::after{ content:""; position:absolute; border-radius:50% }
+.amb::before{
+  width:min(76vw,1020px); aspect-ratio:1; top:-26%; right:-18%;
+  background:radial-gradient(circle closest-side,
+    rgba(79,142,247,.17), rgba(79,142,247,.09) 38%, rgba(79,142,247,.03) 62%, transparent 80%);
+}
+.amb::after{
+  width:min(66vw,880px); aspect-ratio:1; bottom:-22%; left:-20%;
+  background:radial-gradient(circle closest-side,
+    rgba(56,189,248,.12), rgba(56,189,248,.06) 40%, rgba(56,189,248,.02) 64%, transparent 82%);
+}
+.grid-bg{
+  position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.5;
+  transform:translateZ(0); contain:strict;
+  background-image:
+    linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 100% 60% at 50% 0%, #000 30%, transparent 78%);
+  -webkit-mask-image:radial-gradient(ellipse 100% 60% at 50% 0%, #000 30%, transparent 78%);
+}
+
+/* ─────────── utilitários tipográficos ─────────── */
+.wrap{ width:100%; max-width:var(--maxw); margin-inline:auto; padding-inline:var(--gut) }
+.mono{ font-family:var(--mono) }
+
+.eyebrow{
+  font-family:var(--mono); font-size:11px; font-weight:500;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--blue);
+  display:inline-flex; align-items:center; gap:9px;
+}
+.eyebrow::before{
+  content:""; width:20px; height:1px; background:var(--blue); opacity:.6;
+}
+
+h2.sec-t{
+  font-family:var(--display); font-weight:700;
+  font-size:clamp(30px,4.6vw,50px); line-height:1.08;
+  letter-spacing:-.026em; margin-top:14px;
+}
+h2.sec-t em{ font-style:normal; color:var(--ink-3) }
+
+.sec-lead{
+  color:var(--ink-2); font-size:clamp(15px,1.6vw,17px);
+  max-width:62ch; margin-top:16px; line-height:1.7;
+}
+
+section{ position:relative; z-index:1; padding-block:clamp(72px,10vw,124px) }
+.sec-head{ margin-bottom:clamp(38px,5vw,60px) }
+
+/* ─────────── barra de progresso ─────────── */
+#prog{
+  position:fixed; top:0; left:0; height:2px; width:100%; z-index:120;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  transform:scaleX(0); transform-origin:0 50%; will-change:transform;
+}
+
+/* ─────────── wallboard superior ─────────── */
+.wallboard{
+  position:fixed; top:0; left:0; right:0; height:var(--bar-h); z-index:100;
+  background:#05080D; border-bottom:1px solid var(--line);
+  display:flex; align-items:center; overflow:hidden;
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.11em;
+  text-transform:uppercase; color:var(--ink-3);
+}
+.wb-in{
+  width:100%; max-width:var(--maxw); margin-inline:auto; padding-inline:var(--gut);
+  display:flex; align-items:center; justify-content:space-between; gap:20px;
+}
+.wb-l{ display:flex; align-items:center; gap:9px; color:var(--ok) }
+.wb-r{ display:flex; align-items:center; gap:22px }
+.wb-r span{ white-space:nowrap }
+.wb-sep{ color:var(--ink-4) }
+@media(max-width:700px){ .wb-hide{ display:none } }
+
+.pulse{
+  position:relative; width:6px; height:6px; border-radius:50%;
+  background:var(--ok); flex:none;
+}
+.pulse::after{
+  content:""; position:absolute; inset:0; border-radius:50%; background:var(--ok);
+  animation:pulse 2.6s var(--ease) infinite; will-change:transform,opacity;
+}
+/* transform + opacity rodam só no compositor: zero repaint */
+@keyframes pulse{
+  0%{ transform:scale(1); opacity:.55 }
+  70%{ transform:scale(3.4); opacity:0 }
+  100%{ transform:scale(3.4); opacity:0 }
+}
+
+/* ─────────── navegação ─────────── */
+.nav{
+  position:fixed; top:var(--bar-h); left:0; right:0; height:var(--nav-h); z-index:99;
+  transition:background .3s var(--ease), border-color .3s var(--ease), backdrop-filter .3s;
+  border-bottom:1px solid transparent;
+}
+.nav.stuck{
+  background:rgba(7,10,15,.9); backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px); border-bottom-color:var(--line);
+}
+.nav-in{
+  height:100%; width:100%; max-width:var(--maxw); margin-inline:auto;
+  padding-inline:var(--gut); display:flex; align-items:center; justify-content:space-between; gap:24px;
+}
+.brand{
+  font-family:var(--mono); font-weight:600; font-size:16px; letter-spacing:-.02em;
+  display:inline-flex; align-items:center; gap:2px; color:var(--ink);
+  min-height:40px; padding-right:6px;
+}
+.brand i{ font-style:normal; color:var(--blue) }
+
+.nav-links{ display:flex; align-items:center; gap:2px }
+.nav-links a{
+  position:relative; font-size:13.5px; font-weight:450; color:var(--ink-2);
+  padding:8px 13px; border-radius:8px; transition:color .2s var(--ease), background .2s var(--ease);
+}
+.nav-links a:hover{ color:var(--ink); background:rgba(255,255,255,.04) }
+.nav-links a.on{ color:var(--ink) }
+.nav-links a.on::after{
+  content:""; position:absolute; left:13px; right:13px; bottom:3px; height:1.5px;
+  background:var(--blue); border-radius:2px;
+}
+
+.nav-act{ display:flex; align-items:center; gap:10px }
+
+.lang{
+  display:inline-flex; align-items:center; border:1px solid var(--line-2);
+  border-radius:7px; overflow:hidden; font-family:var(--mono); font-size:11px; font-weight:500;
+}
+.lang button{
+  padding:8px 11px; min-height:34px; color:var(--ink-3);
+  transition:color .2s var(--ease), background .2s var(--ease); letter-spacing:.05em;
+}
+.lang button:hover{ color:var(--ink-2) }
+.lang button.on{ background:var(--blue); color:#04070C; font-weight:600 }
+
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  font-size:14px; font-weight:550; padding:11px 20px; border-radius:9px;
+  transition:transform .22s var(--ease-out), box-shadow .22s var(--ease), background .22s var(--ease), border-color .22s;
+  white-space:nowrap; border:1px solid transparent;
+}
+.btn-p{ background:var(--blue); color:#04070C; font-weight:600; box-shadow:0 4px 18px rgba(79,142,247,.24) }
+.btn-p:hover{ background:var(--blue-hi); transform:translateY(-2px); box-shadow:0 8px 26px rgba(79,142,247,.34) }
+.btn-g{ border-color:var(--line-2); color:var(--ink); background:rgba(255,255,255,.02) }
+.btn-g:hover{ border-color:var(--line-hi); background:var(--blue-a08); transform:translateY(-2px) }
+.btn svg{ width:15px; height:15px; flex:none }
+.btn-sm{ padding:9px 16px; font-size:13px }
+
+/* hambúrguer */
+.ham{
+  display:none; width:40px; height:40px; border:1px solid var(--line-2); border-radius:9px;
+  align-items:center; justify-content:center; flex-direction:column; gap:4.5px;
+}
+.ham i{ display:block; width:16px; height:1.6px; background:var(--ink); border-radius:2px; transition:transform .3s var(--ease), opacity .2s }
+.ham.o i:nth-child(1){ transform:translateY(6.1px) rotate(45deg) }
+.ham.o i:nth-child(2){ opacity:0 }
+.ham.o i:nth-child(3){ transform:translateY(-6.1px) rotate(-45deg) }
+
+.drawer{
+  position:fixed; inset:calc(var(--bar-h) + var(--nav-h)) 0 0 0; z-index:98;
+  background:rgba(7,10,15,.97); backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  padding:32px var(--gut) 48px; display:flex; flex-direction:column; gap:4px;
+  opacity:0; visibility:hidden; transform:translateY(-8px);
+  transition:opacity .3s var(--ease), transform .3s var(--ease-out), visibility .3s;
+}
+.drawer.o{ opacity:1; visibility:visible; transform:none }
+.drawer a{
+  font-family:var(--display); font-size:24px; font-weight:600; letter-spacing:-.02em;
+  padding:13px 0; border-bottom:1px solid var(--line); color:var(--ink-2);
+  display:flex; align-items:center; gap:14px; transition:color .2s, padding-left .25s var(--ease);
+}
+.drawer a:hover,.drawer a:focus-visible{ color:var(--ink); padding-left:8px }
+.drawer a span{ font-family:var(--mono); font-size:11px; color:var(--blue); font-weight:500 }
+.drawer .btn{ margin-top:26px; align-self:flex-start }
+
+/* ═══════════════ BOOT (abertura) ═══════════════ */
+#boot{
+  position:fixed; inset:0; z-index:200; background:var(--void);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:22px; animation:bootOut .8s var(--ease) 2.35s forwards;
+}
+#boot .bmark{
+  font-family:var(--mono); font-size:34px; font-weight:600; letter-spacing:-.03em;
+  color:var(--ink); opacity:0; animation:bIn .6s var(--ease-out) .15s forwards;
+}
+#boot .bmark i{ font-style:normal; color:var(--blue) }
+#boot .blines{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--ink-3); display:flex; flex-direction:column; gap:6px; align-items:center;
+  min-height:34px;
+}
+#boot .blines span{ opacity:0; animation:bIn .4s var(--ease-out) forwards }
+#boot .blines span:nth-child(1){ animation-delay:.7s }
+#boot .blines span:nth-child(2){ animation-delay:1.15s }
+#boot .blines span b{ color:var(--ok); font-weight:500 }
+#boot .btrack{
+  width:min(230px,50vw); height:1.5px; background:var(--line-2); border-radius:2px; overflow:hidden;
+}
+#boot .btrack i{
+  display:block; height:100%; width:0; border-radius:2px;
+  background:linear-gradient(90deg,var(--blue),var(--cyan));
+  animation:bProg 1.9s var(--ease) .3s forwards;
+}
+@keyframes bIn{ from{ opacity:0; transform:translateY(8px) } to{ opacity:1; transform:none } }
+@keyframes bProg{ to{ width:100% } }
+@keyframes bootOut{ to{ opacity:0; visibility:hidden; pointer-events:none } }
+html.no-motion #boot{ display:none }
+
+/* ═══════════════ HERO ═══════════════ */
+.hero{
+  min-height:100svh; display:flex; align-items:center;
+  padding-top:calc(var(--bar-h) + var(--nav-h) + 40px); padding-bottom:56px;
+  position:relative; z-index:1;
+}
+.hero-grid{
+  display:grid; grid-template-columns:1.32fr .68fr; gap:clamp(32px,5vw,72px); align-items:center; width:100%;
+}
+.h-reveal{ opacity:0; animation:hUp .85s var(--ease-out) forwards }
+@keyframes hUp{ from{ opacity:0; transform:translateY(22px) } to{ opacity:1; transform:none } }
+html.no-motion .h-reveal{ opacity:1; animation:none }
+
+.h-status{
+  display:inline-flex; align-items:center; gap:9px; padding:6px 13px 6px 11px;
+  border:1px solid rgba(52,211,153,.28); background:var(--ok-a); border-radius:100px;
+  font-family:var(--mono); font-size:11px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--ok); animation-delay:2.5s;
+}
+h1.h-name{
+  font-family:var(--display); font-weight:700;
+  font-size:clamp(44px,7.4vw,88px); line-height:.95; letter-spacing:-.038em;
+  margin-top:24px; animation-delay:2.62s;
+}
+h1.h-name .l2{ display:block; color:var(--ink-3) }
+
+.h-role{
+  margin-top:22px; font-family:var(--mono); font-size:clamp(12.5px,1.5vw,14.5px);
+  letter-spacing:.02em; color:var(--blue-hi); animation-delay:2.74s;
+  display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center;
+}
+.h-role s{ text-decoration:none; color:var(--ink-4) }
+
+.h-desc{
+  margin-top:22px; max-width:58ch; color:var(--ink-2);
+  font-size:clamp(15px,1.7vw,17.5px); line-height:1.72; animation-delay:2.84s;
+}
+.h-desc b{ color:var(--ink); font-weight:600 }
+
+.h-cta{ margin-top:34px; display:flex; flex-wrap:wrap; gap:12px; animation-delay:2.96s }
+
+/* métricas reais */
+.h-metrics{
+  margin-top:44px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:1px; background:var(--line); border:1px solid var(--line);
+  border-radius:var(--r-lg); overflow:hidden; animation-delay:3.06s;
+}
+.h-metrics div{ background:var(--panel); padding:18px 16px }
+.h-metrics .mv{
+  font-family:var(--display); font-size:clamp(24px,3.4vw,34px); font-weight:700;
+  letter-spacing:-.03em; line-height:1; color:var(--ink);
+}
+.h-metrics .mv i{ font-style:normal; color:var(--blue); font-size:.66em; margin-left:1px }
+.h-metrics .mk{
+  margin-top:7px; font-family:var(--mono); font-size:10px; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--ink-3); line-height:1.5;
+}
+
+/* ── coluna direita: foto + painel ── */
+.h-side{ display:flex; flex-direction:column; gap:20px; animation-delay:2.7s }
+
+.photo-wrap{ position:relative; align-self:center; width:min(210px,52vw) }
+.photo-wrap::before{
+  content:""; position:absolute; inset:-14px; border-radius:50%;
+  background:conic-gradient(from 0deg, transparent, var(--blue-a30), transparent 55%);
+  animation:spin 9s linear infinite; will-change:transform;
+}
+@keyframes spin{ to{ transform:rotate(360deg) } }
+html.no-motion .photo-wrap::before{ animation:none }
+.photo{
+  position:relative; width:100%; aspect-ratio:1; border-radius:50%;
+  overflow:hidden; border:1px solid var(--line-2);
+  box-shadow:0 18px 50px rgba(0,0,0,.5);
+}
+.photo img{ width:100%; height:100%; object-fit:cover; filter:saturate(1.02) contrast(1.02) }
+.photo::after{
+  content:""; position:absolute; inset:0; border-radius:50%;
+  background:linear-gradient(180deg, transparent 55%, rgba(7,10,15,.5));
+}
+
+/* ═══ ELEMENTO ASSINATURA: painel de serviços ═══ */
+.svc{
+  border:1px solid var(--line); border-radius:var(--r-lg);
+  background:linear-gradient(180deg, var(--panel), rgba(13,19,28,.82));
+  overflow:hidden; contain:layout paint;
+}
+.svc-h{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:11px 14px; border-bottom:1px solid var(--line); background:rgba(255,255,255,.018);
+}
+.svc-h b{
+  font-family:var(--mono); font-size:10px; font-weight:500; letter-spacing:.13em;
+  text-transform:uppercase; color:var(--ink-2);
+}
+.svc-h .dots{ display:flex; gap:5px }
+.svc-h .dots i{ width:7px; height:7px; border-radius:50%; background:var(--line-2) }
+.svc-h .dots i:first-child{ background:rgba(52,211,153,.5) }
+
+.svc-list{ padding:5px 0 }
+.svc-row{
+  display:flex; align-items:center; gap:11px; padding:9px 14px;
+  font-family:var(--mono); font-size:11.5px; color:var(--ink-2);
+  opacity:0; animation:svcIn .45s var(--ease-out) forwards;
+  transition:background .2s var(--ease);
+}
+.svc-row:hover{ background:rgba(255,255,255,.025) }
+@keyframes svcIn{ from{ opacity:0; transform:translateX(-8px) } to{ opacity:1; transform:none } }
+html.no-motion .svc-row{ opacity:1; animation:none }
+.svc-row .dot{ width:6px; height:6px; border-radius:50%; flex:none }
+.svc-row.up .dot{ background:var(--ok); box-shadow:0 0 8px rgba(52,211,153,.6) }
+.svc-row.past .dot{ background:var(--prev) }
+.svc-row .nm{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.svc-row.up .nm{ color:var(--ink) }
+.svc-row .st{ font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; flex:none }
+.svc-row.up .st{ color:var(--ok) }
+.svc-row.past .st{ color:var(--ink-4) }
+
+.svc-f{
+  padding:9px 14px; border-top:1px solid var(--line);
+  font-family:var(--mono); font-size:9.5px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--ink-4); display:flex; align-items:center; gap:7px;
+}
+.svc-f .lg{ display:inline-flex; align-items:center; gap:5px }
+.svc-f .lg i{ width:5px; height:5px; border-radius:50% }
+
+/* indicador de scroll */
+.scroll-i{
+  position:absolute; bottom:26px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  font-family:var(--mono); font-size:9.5px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--ink-4); opacity:0; animation:hUp .8s var(--ease-out) 3.2s forwards;
+}
+.scroll-i .rail{ width:1px; height:32px; background:linear-gradient(180deg,var(--line-2),transparent); position:relative; overflow:hidden }
+.scroll-i .rail::after{
+  content:""; position:absolute; top:0; left:0; width:1px; height:100%;
+  background:var(--blue); transform:translate3d(0,-100%,0);
+  animation:railRun 2.1s var(--ease) infinite;
+}
+@keyframes railRun{ from{ transform:translate3d(0,-100%,0) } to{ transform:translate3d(0,100%,0) } }
+@media(max-width:900px){ .scroll-i{ display:none } }
+
+/* ═══════════════ revelação ao rolar ═══════════════ */
+.rv{
+  opacity:0; transform:translate3d(0,22px,0);
+  transition:opacity .6s var(--ease-out), transform .6s var(--ease-out);
+}
+.rv.in{ opacity:1; transform:none }
+.rv.done{ will-change:auto }
+html.no-motion .rv{ opacity:1; transform:none; transition:none }
+
+/* ═══════════════ SOBRE ═══════════════ */
+.about-grid{ display:grid; grid-template-columns:1.5fr 1fr; gap:clamp(30px,5vw,64px); align-items:start }
+.about-copy p{ color:var(--ink-2); font-size:16.5px; line-height:1.78; margin-bottom:19px }
+.about-copy p:last-of-type{ margin-bottom:0 }
+.about-copy strong{ color:var(--ink); font-weight:600 }
+.about-copy .hl{ color:var(--blue-hi); font-weight:500 }
+
+.facts{ position:sticky; top:calc(var(--bar-h) + var(--nav-h) + 22px); display:flex; flex-direction:column; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden }
+.fact{ background:var(--panel); padding:16px 18px; display:flex; align-items:flex-start; gap:14px; transition:background .25s var(--ease) }
+.fact:hover{ background:var(--panel-2) }
+.fact .ic{
+  width:34px; height:34px; flex:none; border-radius:9px; display:grid; place-items:center;
+  background:var(--blue-a08); border:1px solid var(--blue-a14); color:var(--blue);
+}
+.fact .ic svg{ width:16px; height:16px }
+.fact .k{ font-family:var(--mono); font-size:9.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-3) }
+.fact .v{ font-size:14.5px; color:var(--ink); margin-top:3px; line-height:1.5; font-weight:450 }
+
+/* ═══════════════ COMPETÊNCIAS ═══════════════ */
+.caps{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr)); gap:16px }
+.cap{
+  contain:layout paint style;
+  border:1px solid var(--line); border-radius:var(--r-lg); background:var(--panel);
+  padding:26px 24px 24px; position:relative; overflow:hidden;
+  transition:border-color .3s var(--ease), transform .3s var(--ease-out), background .3s var(--ease);
+}
+.cap::before{
+  content:""; position:absolute; inset:0 0 auto 0; height:1px;
+  background:linear-gradient(90deg,transparent,var(--blue-a30),transparent);
+  opacity:0; transition:opacity .35s var(--ease);
+}
+.cap:hover{ border-color:var(--line-hi); transform:translateY(-4px); background:var(--panel-2) }
+.cap:hover::before{ opacity:1 }
+.cap-n{ font-family:var(--mono); font-size:10.5px; color:var(--ink-4); letter-spacing:.1em }
+.cap h3{
+  font-family:var(--display); font-size:19px; font-weight:600; letter-spacing:-.018em;
+  margin-top:12px; color:var(--ink); line-height:1.3;
+}
+.cap p{ color:var(--ink-2); font-size:14.5px; line-height:1.68; margin-top:11px }
+.cap ul{ list-style:none; margin-top:17px; display:flex; flex-direction:column; gap:8px }
+.cap li{
+  font-size:13.5px; color:var(--ink-2); padding-left:19px; position:relative; line-height:1.55;
+}
+.cap li::before{
+  content:""; position:absolute; left:0; top:8px; width:7px; height:1.5px;
+  background:var(--blue); opacity:.75; border-radius:2px;
+}
+
+/* ═══════════════ EXPERIÊNCIA (event stream) ═══════════════ */
+.tl{ position:relative; padding-left:clamp(22px,4vw,40px) }
+.tl::before{
+  content:""; position:absolute; left:5px; top:8px; bottom:8px; width:1px;
+  background:linear-gradient(180deg,var(--blue),var(--line),transparent);
+}
+.ev{ position:relative; padding-bottom:44px }
+.ev:last-child{ padding-bottom:0 }
+.ev::before{
+  content:""; position:absolute; left:calc(-1 * clamp(22px,4vw,40px) + 1px); top:7px;
+  width:9px; height:9px; border-radius:50%; background:var(--void);
+  border:2px solid var(--prev); z-index:1;
+}
+.ev.now::before{ border-color:var(--ok); box-shadow:0 0 0 4px rgba(52,211,153,.13) }
+
+.ev-top{ display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 14px }
+.ev-co{ font-family:var(--display); font-size:clamp(19px,2.4vw,23px); font-weight:600; letter-spacing:-.02em; color:var(--ink) }
+.ev-tag{
+  font-family:var(--mono); font-size:9.5px; letter-spacing:.11em; text-transform:uppercase;
+  padding:3px 9px; border-radius:100px; border:1px solid var(--line-2); color:var(--ink-3);
+}
+.ev.now .ev-tag{ border-color:rgba(52,211,153,.3); background:var(--ok-a); color:var(--ok) }
+.ev-role{ margin-top:7px; font-size:15.5px; color:var(--blue-hi); font-weight:500 }
+.ev-meta{
+  margin-top:6px; font-family:var(--mono); font-size:11.5px; color:var(--ink-3);
+  display:flex; flex-wrap:wrap; gap:5px 12px;
+}
+.ev-ctx{
+  margin-top:15px; padding:13px 16px; border-radius:var(--r);
+  background:var(--blue-a08); border:1px solid var(--blue-a14);
+  font-size:14px; color:var(--ink); line-height:1.6;
+}
+.ev-ctx b{ color:var(--blue-hi); font-weight:600; font-family:var(--mono); font-size:13px }
+.ev ul{ list-style:none; margin-top:16px; display:flex; flex-direction:column; gap:9px }
+.ev li{ font-size:14.5px; color:var(--ink-2); padding-left:19px; position:relative; line-height:1.65 }
+.ev li::before{
+  content:""; position:absolute; left:0; top:9px; width:7px; height:1.5px;
+  background:var(--ink-4); border-radius:2px;
+}
+
+/* ═══════════════ STACK ═══════════════ */
+.stack-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(268px,100%),1fr)); gap:14px }
+.sgroup{ contain:layout paint style; border:1px solid var(--line); border-radius:var(--r-lg); background:var(--panel); padding:22px; transition:border-color .3s var(--ease) }
+.sgroup:hover{ border-color:var(--line-hi) }
+.sgroup h3{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.13em; text-transform:uppercase;
+  color:var(--blue); display:flex; align-items:center; gap:9px; margin-bottom:16px;
+}
+.sgroup h3::after{ content:""; flex:1; height:1px; background:var(--line) }
+.chips{ display:flex; flex-wrap:wrap; gap:7px }
+.chip{
+  font-family:var(--mono); font-size:11.5px; padding:5px 11px; border-radius:7px;
+  background:rgba(255,255,255,.032); border:1px solid var(--line); color:var(--ink-2);
+  transition:all .22s var(--ease); cursor:default;
+}
+.chip:hover{ border-color:var(--line-hi); color:var(--ink); background:var(--blue-a08); transform:translateY(-1px) }
+
+/* ═══════════════ FORMAÇÃO ═══════════════ */
+.edu{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr)); gap:14px }
+.ecard{
+  border:1px solid var(--line); border-radius:var(--r-lg); background:var(--panel); padding:24px;
+  display:flex; gap:16px; align-items:flex-start; transition:border-color .3s var(--ease), transform .3s var(--ease-out);
+}
+.ecard:hover{ border-color:var(--line-hi); transform:translateY(-3px) }
+.ecard .ic{
+  width:40px; height:40px; flex:none; border-radius:10px; display:grid; place-items:center;
+  background:var(--blue-a08); border:1px solid var(--blue-a14); color:var(--blue);
+}
+.ecard .ic svg{ width:19px; height:19px }
+.ecard h3{ font-family:var(--display); font-size:17px; font-weight:600; letter-spacing:-.015em; line-height:1.35 }
+.ecard .org{ color:var(--ink-2); font-size:14px; margin-top:5px }
+.ecard .when{
+  margin-top:11px; font-family:var(--mono); font-size:11px; color:var(--ink-3);
+  display:flex; align-items:center; gap:9px; flex-wrap:wrap;
+}
+.badge-ok{
+  display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:100px;
+  background:var(--ok-a); border:1px solid rgba(52,211,153,.26); color:var(--ok);
+  font-size:9.5px; letter-spacing:.09em; text-transform:uppercase;
+}
+
+/* ═══════════════ RECOMENDAÇÕES ═══════════════ */
+.recs{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr)); gap:16px }
+.rec{
+  contain:layout paint style;
+  border:1px solid var(--line); border-radius:var(--r-lg); background:var(--panel);
+  padding:28px 26px; position:relative; display:flex; flex-direction:column;
+  transition:border-color .3s var(--ease), transform .3s var(--ease-out);
+}
+.rec:hover{ border-color:var(--line-hi); transform:translateY(-3px) }
+.rec .qm{
+  font-family:var(--display); font-size:52px; line-height:1; color:var(--blue);
+  opacity:.22; margin-bottom:-14px;
+}
+.rec blockquote{ color:var(--ink-2); font-size:14.8px; line-height:1.75; flex:1 }
+.rec blockquote p+p{ margin-top:12px }
+.rec-who{ margin-top:22px; padding-top:18px; border-top:1px solid var(--line); display:flex; gap:13px; align-items:center }
+.rec-av{
+  width:42px; height:42px; flex:none; border-radius:50%; display:grid; place-items:center;
+  background:linear-gradient(135deg,var(--blue),#2563EB); color:#fff;
+  font-family:var(--mono); font-size:13.5px; font-weight:600; letter-spacing:.02em;
+}
+.rec-who .nm{ font-size:14.5px; font-weight:600; color:var(--ink); line-height:1.3 }
+.rec-who .rl{ font-size:12.5px; color:var(--ink-3); margin-top:3px; line-height:1.45 }
+.rec-rel{ margin-top:13px; font-family:var(--mono); font-size:10px; letter-spacing:.07em; color:var(--ink-4); text-transform:uppercase }
+
+/* ═══════════════ CONTATO ═══════════════ */
+.contact-grid{ display:grid; grid-template-columns:1fr 1fr; gap:clamp(30px,5vw,60px); align-items:start }
+.clinks{ display:flex; flex-direction:column; gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden }
+.clink{
+  background:var(--panel); padding:18px 20px; display:flex; align-items:center; gap:16px;
+  transition:background .25s var(--ease), padding-left .25s var(--ease);
+}
+.clink:hover{ background:var(--panel-2); padding-left:26px }
+.clink .ic{
+  width:38px; height:38px; flex:none; border-radius:10px; display:grid; place-items:center;
+  background:var(--blue-a08); border:1px solid var(--blue-a14); color:var(--blue);
+  transition:all .25s var(--ease);
+}
+.clink:hover .ic{ background:var(--blue); border-color:var(--blue); color:#04070C }
+.clink .ic svg{ width:17px; height:17px }
+.clink .k{ font-family:var(--mono); font-size:9.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-3) }
+.clink .v{ font-size:14.5px; color:var(--ink); margin-top:2px; word-break:break-word; font-weight:450 }
+.clink .ar{ margin-left:auto; color:var(--ink-4); transition:transform .25s var(--ease), color .25s }
+.clink:hover .ar{ transform:translateX(4px); color:var(--blue) }
+.clink .ar svg{ width:16px; height:16px }
+
+.cta-card{
+  border:1px solid var(--line-hi); border-radius:var(--r-xl); padding:34px 30px;
+  background:linear-gradient(155deg, rgba(79,142,247,.13), var(--panel) 62%);
+  position:relative; overflow:hidden;
+}
+.cta-card::before{
+  content:""; position:absolute; top:-45%; right:-25%; width:280px; aspect-ratio:1;
+  background:radial-gradient(circle,var(--blue-a14),transparent 70%); border-radius:50%;
+}
+.cta-card h3{
+  font-family:var(--display); font-size:clamp(23px,3vw,30px); font-weight:700;
+  letter-spacing:-.026em; line-height:1.16; margin-top:15px; position:relative;
+}
+.cta-card p{ color:var(--ink-2); font-size:15px; line-height:1.72; margin-top:15px; position:relative }
+.cta-card .btns{ margin-top:26px; display:flex; flex-wrap:wrap; gap:11px; position:relative }
+
+/* ═══════════════ RODAPÉ ═══════════════ */
+footer{ border-top:1px solid var(--line); padding:34px 0; position:relative; z-index:1 }
+.foot{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px }
+.foot .cr{ font-family:var(--mono); font-size:11.5px; color:var(--ink-3) }
+.foot .cr b{ color:var(--ink-2); font-weight:500 }
+.foot nav{ display:flex; gap:8px }
+.foot nav a{
+  width:40px; height:40px; border-radius:10px; border:1px solid var(--line);
+  display:grid; place-items:center; color:var(--ink-3);
+  transition:all .25s var(--ease);
+}
+.foot nav a:hover{ border-color:var(--line-hi); color:var(--blue); background:var(--blue-a08); transform:translateY(-2px) }
+.foot nav a svg{ width:16px; height:16px }
+
+/* voltar ao topo */
+#btt{
+  position:fixed; right:22px; bottom:22px; z-index:90; width:42px; height:42px; border-radius:11px;
+  background:rgba(13,19,28,.9); border:1px solid var(--line-2); color:var(--ink-2);
+  display:grid; place-items:center; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  opacity:0; visibility:hidden; transform:translateY(10px);
+  transition:all .3s var(--ease);
+}
+#btt.on{ opacity:1; visibility:visible; transform:none }
+#btt:hover{ border-color:var(--line-hi); color:var(--blue); background:var(--blue-a08) }
+#btt svg{ width:17px; height:17px }
+
+/* ═══════════════ RESPONSIVO ═══════════════ */
+@media(max-width:1000px){
+  .hero-grid{ grid-template-columns:1fr; gap:30px }
+  /* display:contents dissolve o wrapper para reordenar os filhos no grid */
+  .h-side{ display:contents }
+  .photo-wrap{ order:-2; width:min(132px,32vw); justify-self:start; margin-bottom:-6px }
+  .h-main{ order:-1 }
+  .svc{ order:1 }
+  .about-grid,.contact-grid{ grid-template-columns:1fr }
+  .facts{ position:static }
+}
+@media(max-width:860px){
+  .nav-links{ display:none }
+  .ham{ display:flex }
+  .nav-act .btn-p{ display:none }
+}
+@media(max-width:640px){
+  .h-metrics div{ padding:14px 11px }
+  .h-metrics .mk{ font-size:9px; letter-spacing:.07em }
+  .h-cta .btn{ flex:1; min-width:150px }
+  .foot{ flex-direction:column; align-items:flex-start }
+  .rec{ padding:24px 20px }
+  .cap{ padding:22px 20px }
+}
+
+@media(hover:none) and (pointer:coarse){
+  .lang button{ min-height:38px; padding:9px 13px }
+  .foot nav a{ width:44px; height:44px }
+  .nav-links a{ padding:11px 13px }
+  .drawer a{ padding:15px 0 }
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important }
+  html{ scroll-behavior:auto }
+}
+
+@media print{
+  .wallboard,.nav,.drawer,#btt,#prog,#boot,.amb,.grid-bg,.scroll-i{ display:none !important }
+  body{ background:#fff; color:#000 }
+}
+</style>
+</head>
+<body>
+
+<div id="boot" aria-hidden="true">
+  <div class="bmark">b<i>s</i></div>
+  <div class="btrack"><i></i></div>
+  <div class="blines">
+    <span data-t="boot1">Inicializando ambiente</span>
+    <span data-t="boot2">Serviços <b>operacionais</b></span>
+  </div>
+</div>
+
+<div id="prog"></div>
+<div class="amb" aria-hidden="true"></div>
+<div class="grid-bg" aria-hidden="true"></div>
+
+<!-- wallboard -->
+<div class="wallboard">
+  <div class="wb-in">
+    <div class="wb-l"><span class="pulse"></span><span data-t="wbStatus">Disponível para oportunidades</span></div>
+    <div class="wb-r">
+      <span class="wb-hide" data-t="wbLoc">São Paulo, Brasil</span>
+      <span class="wb-sep wb-hide">/</span>
+      <span class="wb-hide">UTC−03:00</span>
+      <span class="wb-sep wb-hide">/</span>
+      <span id="clock">--:--</span>
+    </div>
+  </div>
+</div>
+
+<!-- navegação -->
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a href="#top" class="brand" aria-label="Bruno Santos — início">b<i>s</i>.</a>
+    <nav class="nav-links" aria-label="Seções">
+      <a href="#about"   data-t="navAbout">Sobre</a>
+      <a href="#caps"    data-t="navCaps">Competências</a>
+      <a href="#exp"     data-t="navExp">Experiência</a>
+      <a href="#stack"   data-t="navStack">Stack</a>
+      <a href="#edu"     data-t="navEdu">Formação</a>
+      <a href="#recs"    data-t="navRecs">Recomendações</a>
+      <a href="#contact" data-t="navContact">Contato</a>
+    </nav>
+    <div class="nav-act">
+      <div class="lang" role="group" aria-label="Idioma / Language">
+        <button data-lang="pt" class="on" aria-pressed="true">PT</button>
+        <button data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a href="#contact" class="btn btn-p btn-sm" data-t="ctaTalk">Falar comigo</a>
+      <button class="ham" id="ham" aria-label="Abrir menu" aria-expanded="false" aria-controls="drawer">
+        <i></i><i></i><i></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="drawer">
+  <a href="#about"><span>01</span><em data-t="navAbout" style="font-style:normal">Sobre</em></a>
+  <a href="#caps"><span>02</span><em data-t="navCaps" style="font-style:normal">Competências</em></a>
+  <a href="#exp"><span>03</span><em data-t="navExp" style="font-style:normal">Experiência</em></a>
+  <a href="#stack"><span>04</span><em data-t="navStack" style="font-style:normal">Stack</em></a>
+  <a href="#edu"><span>05</span><em data-t="navEdu" style="font-style:normal">Formação</em></a>
+  <a href="#recs"><span>06</span><em data-t="navRecs" style="font-style:normal">Recomendações</em></a>
+  <a href="#contact"><span>07</span><em data-t="navContact" style="font-style:normal">Contato</em></a>
+  <a href="#contact" class="btn btn-p" data-t="ctaTalk">Falar comigo</a>
+</div>
+
+<main id="top">
+
+<!-- ═════════ HERO ═════════ -->
+<section class="hero" aria-label="Apresentação">
+  <div class="wrap hero-grid">
+
+    <div class="h-main">
+      <div class="h-status h-reveal">
+        <span class="pulse"></span><span data-t="heroBadge">Aberto a oportunidades</span>
+      </div>
+
+      <h1 class="h-name h-reveal">Bruno<span class="l2">Santos</span></h1>
+
+      <div class="h-role h-reveal">
+        <span data-t="role1">Analista de Infraestrutura &amp; Suporte Técnico</span><s>/</s>
+        <span data-t="role2">Microsoft 365 &amp; Identity</span><s>/</s>
+        <span data-t="role3">IT Operations</span>
+      </div>
+
+      <p class="h-desc h-reveal" data-t="heroDesc">
+        Cerca de <b>4 anos</b> sustentando ambientes corporativos de TI. Administro Microsoft 365,
+        Entra ID, Google Workspace, Active Directory, redes e segurança em um ambiente
+        multicliente — com gestão de incidentes por criticidade e forte aderência a SLA.
+      </p>
+
+      <div class="h-cta h-reveal">
+        <a href="#contact" class="btn btn-p" data-t="ctaHire">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="m4 7 8 6 8-6"/></svg>
+          Entrar em contato
+        </a>
+        <a href="https://www.linkedin.com/in/brunosantos-it" target="_blank" rel="noopener noreferrer" class="btn btn-g">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zm1.78 13.02H3.56V9h3.56v11.45z"/></svg>
+          LinkedIn
+        </a>
+      </div>
+
+      <div class="h-metrics h-reveal">
+        <div>
+          <div class="mv"><span class="cnt" data-to="40">0</span><i>+</i></div>
+          <div class="mk" data-t="m1">Empresas atendidas</div>
+        </div>
+        <div>
+          <div class="mv"><span class="cnt" data-to="350">0</span><i>+</i></div>
+          <div class="mk" data-t="m2">Usuários gerenciados</div>
+        </div>
+        <div>
+          <div class="mv"><span class="cnt" data-to="1000">0</span><i>+</i></div>
+          <div class="mk" data-t="m3">Chamados atendidos</div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="h-side h-reveal">
+      <div class="photo-wrap">
+        <div class="photo"><img src="data:image/jpeg;base64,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" alt="Bruno da Silva Santos" width="374" height="374" decoding="async" fetchpriority="high"></div>
+      </div>
+
+      <!-- ELEMENTO ASSINATURA -->
+      <div class="svc" role="group" aria-label="Domínios que administro">
+        <div class="svc-h">
+          <b data-t="svcTitle">Domínios sob gestão</b>
+          <span class="dots"><i></i><i></i><i></i></span>
+        </div>
+        <div class="svc-list">
+          <div class="svc-row up"   style="animation-delay:3.3s"><span class="dot"></span><span class="nm">Microsoft 365 · Entra ID</span><span class="st" data-t="stNow">ativo</span></div>
+          <div class="svc-row up"   style="animation-delay:3.4s"><span class="dot"></span><span class="nm">Google Workspace</span><span class="st" data-t="stNow">ativo</span></div>
+          <div class="svc-row up"   style="animation-delay:3.5s"><span class="dot"></span><span class="nm" data-t="svc3">Redes · Firewall · VPN</span><span class="st" data-t="stNow">ativo</span></div>
+          <div class="svc-row up"   style="animation-delay:3.6s"><span class="dot"></span><span class="nm" data-t="svc4">Endpoints · Antivírus</span><span class="st" data-t="stNow">ativo</span></div>
+          <div class="svc-row up"   style="animation-delay:3.7s"><span class="dot"></span><span class="nm">Tactical RMM · Milvus</span><span class="st" data-t="stNow">ativo</span></div>
+          <div class="svc-row past" style="animation-delay:3.8s"><span class="dot"></span><span class="nm" data-t="svc6">Windows Server · AD · GPO</span><span class="st" data-t="stPrev">anterior</span></div>
+          <div class="svc-row past" style="animation-delay:3.9s"><span class="dot"></span><span class="nm">Zabbix · pfSense</span><span class="st" data-t="stPrev">anterior</span></div>
+        </div>
+        <div class="svc-f">
+          <span class="lg"><i style="background:var(--ok)"></i><span data-t="lgNow">opero hoje</span></span>
+          <span class="wb-sep">/</span>
+          <span class="lg"><i style="background:var(--prev)"></i><span data-t="lgPrev">experiência anterior</span></span>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <div class="scroll-i" aria-hidden="true">
+    <div class="rail"></div><span data-t="scroll">rolar</span>
+  </div>
+</section>
+
+<!-- ═════════ SOBRE ═════════ -->
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow" data-t="ebAbout">Sobre</span>
+      <h2 class="sec-t" data-t="tAbout">Infraestrutura, identidade<br><em>e continuidade operacional.</em></h2>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-copy rv">
+        <p data-t="ab1">Sou <strong>Analista de Infraestrutura e Suporte Técnico</strong> com cerca de 4 anos de atuação em ambientes corporativos. Meu trabalho é manter o que a operação depende para funcionar: acessos, servidores, rede e os serviços de colaboração que as pessoas usam o dia inteiro.</p>
+        <p data-t="ab2">Hoje atuo em um <span class="hl">ambiente multicliente com cerca de 40 empresas e 350 usuários</span>. Administro Microsoft 365 e Google Workspace, gerencio identidade e acesso no Entra ID — usuários, grupos, permissões, licenças, políticas de senha e MFA — e cuido de redes, firewalls e proteção de endpoints.</p>
+        <p data-t="ab3">Já passei de <strong>1.000 chamados atendidos</strong>, com priorização por criticidade e forte aderência a SLA. Antes disso, sustentei sozinho a infraestrutura de uma instituição de ensino: Active Directory, Windows Server, monitoramento com Zabbix e firewall pfSense.</p>
+        <p data-t="ab4">Sou formado em <strong>Análise e Desenvolvimento de Sistemas</strong> e tenho inglês avançado. Conhecimento em desenvolvimento web e Python complementa minha atuação — mas o centro do meu trabalho é infraestrutura, cloud e operações.</p>
+      </div>
+
+      <div class="facts rv">
+        <div class="fact">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span>
+          <div><div class="k" data-t="fLoc">Localização</div><div class="v" data-t="fLocV">São Paulo, Brasil</div></div>
+        </div>
+        <div class="fact">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1 2.7 3 6 3s6-2 6-3v-5"/></svg></span>
+          <div><div class="k" data-t="fEdu">Formação</div><div class="v" data-t="fEduV">Tecnólogo em ADS — FMU | FIAM-FAAM</div></div>
+        </div>
+        <div class="fact">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/></svg></span>
+          <div><div class="k" data-t="fLang">Idiomas</div><div class="v" data-t="fLangV">Português nativo · Inglês avançado</div></div>
+        </div>
+        <div class="fact">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <div><div class="k" data-t="fCert">Certificação</div><div class="v" data-t="fCertV">Introdução à Cibersegurança — Cisco</div></div>
+        </div>
+        <div class="fact">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="10"/></svg></span>
+          <div><div class="k" data-t="fFocus">Foco</div><div class="v" data-t="fFocusV">Infraestrutura · Cloud · IT Operations</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ COMPETÊNCIAS ═════════ -->
+<section id="caps">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow" data-t="ebCaps">Competências</span>
+      <h2 class="sec-t" data-t="tCaps">O que eu <em>administro.</em></h2>
+      <p class="sec-lead" data-t="lCaps">Três frentes que sustento no dia a dia, das identidades na nuvem à camada física da rede.</p>
+    </div>
+
+    <div class="caps">
+      <article class="cap rv">
+        <div class="cap-n">01</div>
+        <h3 data-t="c1t">Cloud, Colaboração &amp; Identidade</h3>
+        <p data-t="c1d">Administração dos ecossistemas Microsoft 365 e Google Workspace, com gestão completa do ciclo de vida de identidades e acessos.</p>
+        <ul>
+          <li data-t="c1a">Microsoft 365 — SharePoint, OneDrive, Teams e Outlook</li>
+          <li data-t="c1b">Entra ID (Azure AD) — usuários, grupos e funções</li>
+          <li data-t="c1c">Google Workspace — Gmail, Drive, Meet e Chat</li>
+          <li data-t="c1d2">Licenças, políticas de senha e MFA</li>
+          <li data-t="c1e">Permissões e compartilhamentos entre tenants distintos</li>
+        </ul>
+      </article>
+
+      <article class="cap rv">
+        <div class="cap-n">02</div>
+        <h3 data-t="c2t">Infraestrutura, Redes &amp; Segurança</h3>
+        <p data-t="c2d">Sustentação de servidores Windows, redes corporativas e proteção da camada de endpoint.</p>
+        <ul>
+          <li data-t="c2a">Active Directory e Windows Server 2016 — contas, GPO</li>
+          <li data-t="c2b">LAN/WAN, DNS, DHCP e VPN</li>
+          <li data-t="c2c">Firewalls (pfSense), switches, roteadores e access points</li>
+          <li data-t="c2d2">Antivírus corporativo — Bitdefender e Kaspersky</li>
+          <li data-t="c2e">Proteção de endpoints e prevenção a phishing</li>
+        </ul>
+      </article>
+
+      <article class="cap rv">
+        <div class="cap-n">03</div>
+        <h3 data-t="c3t">Operações, Monitoramento &amp; Suporte</h3>
+        <p data-t="c3d">Gestão de incidentes de ponta a ponta, do alerta automatizado à resolução dentro do SLA.</p>
+        <ul>
+          <li data-t="c3a">Service Desk — atendimento remoto e presencial</li>
+          <li data-t="c3b">Gestão de incidentes com priorização por criticidade</li>
+          <li data-t="c3c">Monitoramento via Tactical RMM, Milvus e Zabbix</li>
+          <li data-t="c3d2">Atuação preventiva e corretiva baseada em alertas</li>
+          <li data-t="c3e">Troubleshooting em Windows, Office e sistemas ERP</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ EXPERIÊNCIA ═════════ -->
+<section id="exp">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow" data-t="ebExp">Trajetória</span>
+      <h2 class="sec-t" data-t="tExp">Experiência <em>profissional.</em></h2>
+    </div>
+
+    <div class="tl">
+      <article class="ev now rv">
+        <div class="ev-top">
+          <h3 class="ev-co">ITICOM Tecnologia</h3>
+          <span class="ev-tag" data-t="tagNow">Atual</span>
+        </div>
+        <div class="ev-role" data-t="e1r">Analista de Suporte Técnico</div>
+        <div class="ev-meta">
+          <span data-t="e1date">Abr/2025 — Presente</span><span>·</span>
+          <span data-t="e1loc">São Paulo, SP · Remoto com atendimento presencial</span>
+        </div>
+        <div class="ev-ctx" data-t="e1ctx">Ambiente multicliente: cerca de <b>40 empresas</b> e <b>350 usuários</b>, aproximadamente 80 chamados por mês e mais de <b>1.000 atendimentos</b> realizados.</div>
+        <ul>
+          <li data-t="e1a">Administração de Microsoft 365 e Google Workspace: criação e gerenciamento de usuários, licenças, permissões, políticas de senha e MFA no Entra ID (Azure AD), além de suporte a SharePoint, OneDrive, Teams e Outlook.</li>
+          <li data-t="e1b">Gestão de identidade e acesso, com controle de permissões e compartilhamentos em clientes de estruturas distintas.</li>
+          <li data-t="e1c">Monitoramento de estações e servidores via Tactical RMM, com atuação preventiva e corretiva baseada em alertas.</li>
+          <li data-t="e1d">Configuração e manutenção de firewalls, switches, roteadores e access points; administração de redes LAN/WAN, DNS, DHCP e VPN.</li>
+          <li data-t="e1e">Gestão de incidentes com priorização por criticidade e forte aderência a SLA.</li>
+          <li data-t="e1f">Administração de antivírus corporativo (Bitdefender e Kaspersky), proteção de endpoints e prevenção a phishing.</li>
+        </ul>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-top">
+          <h3 class="ev-co">Instituto Nacional de Educação a Distância</h3>
+          <span class="ev-tag">2 <span data-t="years">anos</span> 2 <span data-t="months">meses</span></span>
+        </div>
+        <div class="ev-role" data-t="e2r">Assistente de TI</div>
+        <div class="ev-meta"><span data-t="e2date">Out/2022 — Nov/2024</span><span>·</span><span data-t="e2loc">São Paulo, SP · Presencial</span></div>
+        <div class="ev-ctx" data-t="e2ctx">Sustentação da infraestrutura de TI da instituição: parque de cerca de <b>30 estações</b>, <b>10 impressoras</b> e ramais PABX.</div>
+        <ul>
+          <li data-t="e2a">Administração de Active Directory e Windows Server 2016: contas, grupos, permissões e políticas de grupo (GPO).</li>
+          <li data-t="e2b">Monitoramento de infraestrutura com Zabbix, acompanhando disponibilidade de serviços e antecipando falhas.</li>
+          <li data-t="e2c">Administração de firewall pfSense e da rede local, incluindo regras de acesso, DNS e DHCP.</li>
+          <li data-t="e2d">Montagem, configuração e manutenção de estações, impressoras Laserjet e Deskjet e periféricos.</li>
+          <li data-t="e2e">Suporte ao PABX Digistar e atuação no controle de custos de tecnologia.</li>
+          <li data-t="e2f">Criação e manutenção de sites institucionais em WordPress, utilizando HTML, CSS, JavaScript, Python e Git.</li>
+        </ul>
+      </article>
+
+      <article class="ev rv">
+        <div class="ev-top">
+          <h3 class="ev-co">Instituto Nacional de Educação a Distância</h3>
+          <span class="ev-tag">11 <span data-t="months">meses</span></span>
+        </div>
+        <div class="ev-role" data-t="e3r">Assistente Administrativo</div>
+        <div class="ev-meta"><span data-t="e3date">Nov/2021 — Out/2022</span><span>·</span><span data-t="e3loc">São Paulo, SP · Primeira posição, antes da transição interna para TI</span></div>
+        <ul>
+          <li data-t="e3a">Organização e digitalização de documentos e prontuários, com estruturação e controle de arquivos internos.</li>
+          <li data-t="e3b">Elaboração e controle de planilhas internas, de estoque e de acompanhamento.</li>
+          <li data-t="e3c">Apoio à logística, conferência de e-mails e preparação de materiais para envio.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ STACK ═════════ -->
+<section id="stack">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow" data-t="ebStack">Stack</span>
+      <h2 class="sec-t" data-t="tStack">Tecnologias e <em>plataformas.</em></h2>
+      <p class="sec-lead" data-t="lStack">Ferramentas que uso ou já usei em produção — nada de lista aspiracional.</p>
+    </div>
+
+    <div class="stack-grid">
+      <div class="sgroup rv">
+        <h3 data-t="sg1">Cloud &amp; Colaboração</h3>
+        <div class="chips">
+          <span class="chip">Microsoft 365</span><span class="chip">Entra ID (Azure AD)</span>
+          <span class="chip">SharePoint</span><span class="chip">OneDrive</span>
+          <span class="chip">Microsoft Teams</span><span class="chip">Outlook</span>
+          <span class="chip">Google Workspace</span>
+        </div>
+      </div>
+      <div class="sgroup rv">
+        <h3 data-t="sg2">Identidade &amp; Acesso</h3>
+        <div class="chips">
+          <span class="chip" data-t="ch1">Usuários e grupos</span><span class="chip" data-t="ch2">Permissões</span>
+          <span class="chip" data-t="ch3">Licenças</span><span class="chip" data-t="ch4">Políticas de senha</span>
+          <span class="chip">MFA</span><span class="chip" data-t="ch5">Compartilhamentos</span>
+        </div>
+      </div>
+      <div class="sgroup rv">
+        <h3 data-t="sg3">Servidores &amp; Sistemas</h3>
+        <div class="chips">
+          <span class="chip">Active Directory</span><span class="chip">Windows Server 2016</span>
+          <span class="chip">GPO</span><span class="chip">Windows 10 / 11</span>
+          <span class="chip">PABX Digistar</span>
+        </div>
+      </div>
+      <div class="sgroup rv">
+        <h3 data-t="sg4">Redes &amp; Segurança</h3>
+        <div class="chips">
+          <span class="chip">LAN / WAN</span><span class="chip">DNS</span><span class="chip">DHCP</span>
+          <span class="chip">VPN</span><span class="chip">pfSense</span>
+          <span class="chip" data-t="ch6">Switches</span><span class="chip" data-t="ch7">Roteadores</span>
+          <span class="chip">Access Points</span><span class="chip">Bitdefender</span><span class="chip">Kaspersky</span>
+        </div>
+      </div>
+      <div class="sgroup rv">
+        <h3 data-t="sg5">Operações &amp; Monitoramento</h3>
+        <div class="chips">
+          <span class="chip">Tactical RMM</span><span class="chip">Milvus</span><span class="chip">Zabbix</span>
+          <span class="chip">Service Desk</span><span class="chip">SLA</span>
+          <span class="chip" data-t="ch8">Gestão de incidentes</span>
+        </div>
+      </div>
+      <div class="sgroup rv">
+        <h3 data-t="sg6">Complementar</h3>
+        <div class="chips">
+          <span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span>
+          <span class="chip">Python</span><span class="chip">Git</span><span class="chip">WordPress</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ FORMAÇÃO ═════════ -->
+<section id="edu">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow" data-t="ebEdu">Formação</span>
+      <h2 class="sec-t" data-t="tEdu">Formação e <em>certificações.</em></h2>
+    </div>
+    <div class="edu">
+      <article class="ecard rv">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1 2.7 3 6 3s6-2 6-3v-5"/></svg></span>
+        <div>
+          <h3 data-t="ed1t">Análise e Desenvolvimento de Sistemas</h3>
+          <div class="org" data-t="ed1o">Tecnólogo · Centro Universitário FMU | FIAM-FAAM</div>
+          <div class="when"><span data-t="ed1date">Jan/2024 — Jul/2026</span><span class="badge-ok" data-t="done">Concluído</span></div>
+        </div>
+      </article>
+      <article class="ecard rv">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <div>
+          <h3 data-t="ed2t">Introdução à Cibersegurança</h3>
+          <div class="org">Cisco Networking Academy</div>
+          <div class="when"><span data-t="ed2date">Jun/2026</span><span class="badge-ok" data-t="cert">Certificação</span></div>
+        </div>
+      </article>
+      <article class="ecard rv">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/></svg></span>
+        <div>
+          <h3 data-t="ed3t">Idiomas</h3>
+          <div class="org" data-t="ed3o">Português nativo · Inglês avançado</div>
+          <div class="when"><span data-t="ed3w">Leitura técnica, escrita e conversação</span></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ RECOMENDAÇÕES ═════════ -->
+<section id="recs">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow" data-t="ebRecs">Recomendações</span>
+      <h2 class="sec-t" data-t="tRecs">O que dizem sobre <em>meu trabalho.</em></h2>
+      <p class="sec-lead" data-t="lRecs">Recomendações recebidas no LinkedIn de pessoas com quem trabalhei diretamente.</p>
+    </div>
+    <div class="recs">
+      <article class="rec rv">
+        <div class="qm">&ldquo;</div>
+        <blockquote>
+          <p data-t="r1a">Foi uma excelente experiência trabalhar com você. Sua contribuição para o sucesso da equipe, com seu comprometimento e alto nível técnico, foi fundamental. Sua habilidade em resolver problemas complexos e compartilhar conhecimentos agregou muito valor ao time.</p>
+          <p data-t="r1b">Recomendo você para qualquer empresa que busque um profissional altamente qualificado, dedicado e com forte capacidade de liderança técnica.</p>
+        </blockquote>
+        <div class="rec-who">
+          <span class="rec-av">PH</span>
+          <div><div class="nm">Paulo Henrique Pereira da Silva</div><div class="rl" data-t="r1r">Analista de TI Sênior · Gestão de TI, Zabbix &amp; Banco de Dados</div></div>
+        </div>
+        <div class="rec-rel" data-t="r1x">Supervisionava Bruno diretamente · Out/2024</div>
+      </article>
+
+      <article class="rec rv">
+        <div class="qm">&ldquo;</div>
+        <blockquote>
+          <p data-t="r2a">Bruno Santos, um profissional com disposição a colaborar, entende as necessidades e procurando sempre aprender e se aprimorar naquilo que faz.</p>
+          <p data-t="r2b">No período que atuamos na mesma empresa, ele sempre esteve disposto a ouvir as sugestões e atuar da melhor forma possível visando o máximo que poderia ser feito.</p>
+        </blockquote>
+        <div class="rec-who">
+          <span class="rec-av">RB</span>
+          <div><div class="nm">Rafael Barella</div><div class="rl" data-t="r2r">Recursos Humanos / Comercial</div></div>
+        </div>
+        <div class="rec-rel" data-t="r2x">Trabalharam juntos na mesma empresa · Ago/2024</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ CONTATO ═════════ -->
+<section id="contact">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow" data-t="ebContact">Contato</span>
+      <h2 class="sec-t" data-t="tContact">Vamos <em>conversar.</em></h2>
+      <p class="sec-lead" data-t="lContact">Aberto a oportunidades em Infraestrutura, Cloud, Microsoft 365 e IT Operations — presencial, híbrido ou remoto.</p>
+    </div>
+
+    <div class="contact-grid">
+      <div class="clinks rv">
+        <a class="clink" href="mailto:bruno.silva1608@gmail.com">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg></span>
+          <div><div class="k">E-mail</div><div class="v">bruno.silva1608@gmail.com</div></div>
+          <span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+        </a>
+        <a class="clink" href="https://wa.me/5511973677895" target="_blank" rel="noopener noreferrer">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12 2a10 10 0 0 0-8.6 15.1L2 22l5.05-1.32A10 10 0 1 0 12 2Z"/></svg></span>
+          <div><div class="k">WhatsApp</div><div class="v">+55 11 97367-7895</div></div>
+          <span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+        </a>
+        <a class="clink" href="https://www.linkedin.com/in/brunosantos-it" target="_blank" rel="noopener noreferrer">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zm1.78 13.02H3.56V9h3.56v11.45z"/></svg></span>
+          <div><div class="k">LinkedIn</div><div class="v">linkedin.com/in/brunosantos-it</div></div>
+          <span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+        </a>
+        <a class="clink" href="https://github.com/brunosantos-it" target="_blank" rel="noopener noreferrer">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 8.84 21.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.1.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.69 0 3.84-2.34 4.69-4.57 4.94.36.31.69.92.69 1.85V21c0 .27.16.59.67.5A10 10 0 0 0 12 2Z"/></svg></span>
+          <div><div class="k">GitHub</div><div class="v">github.com/brunosantos-it</div></div>
+          <span class="ar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+        </a>
+      </div>
+
+      <div class="cta-card rv">
+        <span class="eyebrow" data-t="ebReady">Disponibilidade</span>
+        <h3 data-t="ctaT">Pronto para o próximo desafio em infraestrutura.</h3>
+        <p data-t="ctaD">Se você procura alguém que mantenha ambientes corporativos estáveis, resolva incidentes com método e trate acessos com o cuidado que eles exigem — vamos conversar.</p>
+        <div class="btns">
+          <a href="mailto:bruno.silva1608@gmail.com" class="btn btn-p" data-t="ctaMail">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+            Enviar e-mail
+          </a>
+          <a href="https://www.linkedin.com/in/brunosantos-it" target="_blank" rel="noopener noreferrer" class="btn btn-g" data-t="ctaLi">Ver LinkedIn</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="cr">&copy; 2026 <b>Bruno da Silva Santos</b> · <span data-t="footMade">São Paulo, Brasil</span></div>
+    <nav aria-label="Redes">
+      <a href="https://www.linkedin.com/in/brunosantos-it" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zm1.78 13.02H3.56V9h3.56v11.45z"/></svg></a>
+      <a href="https://github.com/brunosantos-it" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 8.84 21.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.1.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.58 9.58 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.69 0 3.84-2.34 4.69-4.57 4.94.36.31.69.92.69 1.85V21c0 .27.16.59.67.5A10 10 0 0 0 12 2Z"/></svg></a>
+      <a href="https://wa.me/5511973677895" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.06 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12 2a10 10 0 0 0-8.6 15.1L2 22l5.05-1.32A10 10 0 1 0 12 2Z"/></svg></a>
+      <a href="mailto:bruno.silva1608@gmail.com" aria-label="E-mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg></a>
+    </nav>
+  </div>
+</footer>
+
+<button id="btt" aria-label="Voltar ao topo">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+
+<script>
+(function(){
+"use strict";
+var $  = function(s,c){ return (c||document).querySelector(s); };
+var $$ = function(s,c){ return Array.prototype.slice.call((c||document).querySelectorAll(s)); };
+
+/* respeitar preferência de movimento reduzido */
+if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.documentElement.classList.add("no-motion");
+}
+
+/* ═══════════ i18n ═══════════ */
+var EN = {
+  boot1:"Initializing environment", boot2:"Services <b>operational</b>",
+  wbStatus:"Available for opportunities", wbLoc:"São Paulo, Brazil",
+  navAbout:"About", navCaps:"Capabilities", navExp:"Experience", navStack:"Stack",
+  navEdu:"Education", navRecs:"Recommendations", navContact:"Contact",
+  ctaTalk:"Get in touch",
+
+  heroBadge:"Open to opportunities",
+  role1:"IT Infrastructure &amp; Support Analyst", role2:"Microsoft 365 &amp; Identity", role3:"IT Operations",
+  heroDesc:"Around <b>4 years</b> keeping corporate IT environments running. I administer Microsoft 365, Entra ID, Google Workspace, Active Directory, networks and security across a multi-client environment — with criticality-based incident management and strong SLA adherence.",
+  ctaHire:"Get in touch",
+  m1:"Companies supported", m2:"Users managed", m3:"Tickets resolved",
+  svcTitle:"Domains under management", stNow:"active", stPrev:"previous",
+  svc3:"Networks · Firewall · VPN", svc4:"Endpoints · Antivirus", svc6:"Windows Server · AD · GPO",
+  lgNow:"currently operate", lgPrev:"prior experience", scroll:"scroll",
+
+  ebAbout:"About",
+  tAbout:"Infrastructure, identity<br><em>and operational continuity.</em>",
+  ab1:"I'm an <strong>IT Infrastructure and Support Analyst</strong> with around 4 years in corporate environments. My job is to keep running what the business depends on: access, servers, networks and the collaboration services people use all day.",
+  ab2:"Today I work in a <span class='hl'>multi-client environment of roughly 40 companies and 350 users</span>. I administer Microsoft 365 and Google Workspace, manage identity and access in Entra ID — users, groups, permissions, licensing, password policies and MFA — and handle networks, firewalls and endpoint protection.",
+  ab3:"I've passed <strong>1,000 tickets resolved</strong>, prioritised by criticality with strong SLA adherence. Before that, I single-handedly maintained the IT infrastructure of an education institution: Active Directory, Windows Server, Zabbix monitoring and pfSense firewall.",
+  ab4:"I hold a <strong>technology degree in Systems Analysis and Development</strong> and speak advanced English. Web development and Python knowledge complements my work — but infrastructure, cloud and operations are the core of it.",
+  fLoc:"Location", fLocV:"São Paulo, Brazil",
+  fEdu:"Education", fEduV:"Systems Analysis &amp; Development — FMU | FIAM-FAAM",
+  fLang:"Languages", fLangV:"Portuguese native · English advanced",
+  fCert:"Certification", fCertV:"Introduction to Cybersecurity — Cisco",
+  fFocus:"Focus", fFocusV:"Infrastructure · Cloud · IT Operations",
+
+  ebCaps:"Capabilities", tCaps:"What I <em>administer.</em>",
+  lCaps:"Three fronts I sustain day to day, from cloud identities to the physical network layer.",
+  c1t:"Cloud, Collaboration &amp; Identity",
+  c1d:"Administration of the Microsoft 365 and Google Workspace ecosystems, with full identity and access lifecycle management.",
+  c1a:"Microsoft 365 — SharePoint, OneDrive, Teams and Outlook",
+  c1b:"Entra ID (Azure AD) — users, groups and roles",
+  c1c:"Google Workspace — Gmail, Drive, Meet and Chat",
+  c1d2:"Licensing, password policies and MFA",
+  c1e:"Permissions and sharing across distinct tenants",
+  c2t:"Infrastructure, Networking &amp; Security",
+  c2d:"Windows server upkeep, corporate networking and endpoint-layer protection.",
+  c2a:"Active Directory and Windows Server 2016 — accounts, GPO",
+  c2b:"LAN/WAN, DNS, DHCP and VPN",
+  c2c:"Firewalls (pfSense), switches, routers and access points",
+  c2d2:"Corporate antivirus — Bitdefender and Kaspersky",
+  c2e:"Endpoint protection and phishing prevention",
+  c3t:"Operations, Monitoring &amp; Support",
+  c3d:"End-to-end incident management, from automated alert to resolution within SLA.",
+  c3a:"Service Desk — remote and on-site support",
+  c3b:"Incident management prioritised by criticality",
+  c3c:"Monitoring via Tactical RMM, Milvus and Zabbix",
+  c3d2:"Preventive and corrective action driven by alerts",
+  c3e:"Troubleshooting across Windows, Office and ERP systems",
+
+  ebExp:"Career", tExp:"Professional <em>experience.</em>",
+  tagNow:"Current", present:"Present", years:"years", months:"months",
+  e1date:"Apr/2025 — Present", e2date:"Oct/2022 — Nov/2024", e3date:"Nov/2021 — Oct/2022",
+  ed1date:"Jan/2024 — Jul/2026", ed2date:"Jun/2026",
+  e1r:"Technical Support Analyst",
+  e1loc:"São Paulo, BR · Remote with on-site support when needed",
+  e1ctx:"Multi-client environment: around <b>40 companies</b> and <b>350 users</b>, roughly 80 tickets per month and over <b>1,000 support cases</b> handled.",
+  e1a:"Microsoft 365 and Google Workspace administration: creating and managing users, licences, permissions, password policies and MFA in Entra ID (Azure AD), plus support for SharePoint, OneDrive, Teams and Outlook.",
+  e1b:"Identity and access management, controlling permissions and sharing across clients with distinct structures.",
+  e1c:"Workstation and server monitoring via Tactical RMM, with preventive and corrective action driven by alerts.",
+  e1d:"Configuration and maintenance of firewalls, switches, routers and access points; LAN/WAN, DNS, DHCP and VPN administration.",
+  e1e:"Incident management prioritised by criticality with strong SLA adherence.",
+  e1f:"Corporate antivirus administration (Bitdefender and Kaspersky), endpoint protection and phishing prevention.",
+  e2r:"IT Assistant", e2loc:"São Paulo, BR · On-site",
+  e2ctx:"Maintained the institution's IT infrastructure: an estate of around <b>30 workstations</b>, <b>10 printers</b> and PABX extensions.",
+  e2a:"Active Directory and Windows Server 2016 administration: accounts, groups, permissions and group policies (GPO).",
+  e2b:"Infrastructure monitoring with Zabbix, tracking service availability and anticipating failures.",
+  e2c:"pfSense firewall and local network administration, including access rules, DNS and DHCP.",
+  e2d:"Assembly, configuration and maintenance of workstations, Laserjet and Deskjet printers and peripherals.",
+  e2e:"Digistar PABX support and technology cost control.",
+  e2f:"Building and maintaining institutional websites in WordPress using HTML, CSS, JavaScript, Python and Git.",
+  e3r:"Administrative Assistant",
+  e3loc:"São Paulo, BR · First role, before the internal move into IT",
+  e3a:"Organising and digitising documents and records, structuring and controlling internal files.",
+  e3b:"Building and maintaining internal, inventory and tracking spreadsheets.",
+  e3c:"Logistics support, email review and preparation of materials for dispatch.",
+
+  ebStack:"Stack", tStack:"Technologies and <em>platforms.</em>",
+  lStack:"Tools I use or have used in production — no aspirational list.",
+  sg1:"Cloud &amp; Collaboration", sg2:"Identity &amp; Access", sg3:"Servers &amp; Systems",
+  sg4:"Networking &amp; Security", sg5:"Operations &amp; Monitoring", sg6:"Complementary",
+  ch1:"Users and groups", ch2:"Permissions", ch3:"Licensing", ch4:"Password policies",
+  ch5:"Sharing", ch6:"Switches", ch7:"Routers", ch8:"Incident management",
+
+  ebEdu:"Education", tEdu:"Education and <em>certifications.</em>",
+  ed1t:"Systems Analysis and Development",
+  ed1o:"Technology degree · Centro Universitário FMU | FIAM-FAAM",
+  done:"Completed", cert:"Certification",
+  ed2t:"Introduction to Cybersecurity",
+  ed3t:"Languages", ed3o:"Portuguese native · English advanced",
+  ed3w:"Technical reading, writing and conversation",
+
+  ebRecs:"Recommendations", tRecs:"What people say about <em>my work.</em>",
+  lRecs:"Recommendations received on LinkedIn from people I worked with directly.",
+  r1a:"It was an excellent experience working with you. Your contribution to the team's success, with your commitment and high technical level, was fundamental. Your ability to solve complex problems and share knowledge added great value to the team.",
+  r1b:"I recommend you to any company looking for a highly qualified, dedicated professional with strong technical leadership.",
+  r1r:"Senior IT Analyst · IT Management, Zabbix &amp; Databases",
+  r1x:"Directly supervised Bruno · Oct 2024",
+  r2a:"Bruno Santos is a professional willing to collaborate, who understands needs and always seeks to learn and improve at what he does.",
+  r2b:"During the period we worked at the same company, he was always open to suggestions and acted in the best way possible, aiming for the most that could be achieved.",
+  r2r:"Human Resources / Commercial",
+  r2x:"Worked together at the same company · Aug 2024",
+
+  ebContact:"Contact", tContact:"Let's <em>talk.</em>",
+  lContact:"Open to opportunities in Infrastructure, Cloud, Microsoft 365 and IT Operations — on-site, hybrid or remote.",
+  ebReady:"Availability",
+  ctaT:"Ready for the next challenge in infrastructure.",
+  ctaD:"If you're looking for someone who keeps corporate environments stable, resolves incidents methodically and treats access with the care it demands — let's talk.",
+  ctaMail:"Send an email", ctaLi:"View LinkedIn",
+  footMade:"São Paulo, Brazil"
+};
+
+var PT = {};
+$$("[data-t]").forEach(function(el){ PT[el.getAttribute("data-t")] = el.innerHTML; });
+
+function setLang(lang){
+  var dict = lang === "en" ? EN : PT;
+  CURLANG = lang;
+  $$("[data-t]").forEach(function(el){
+    var k = el.getAttribute("data-t");
+    if (dict[k] !== undefined) el.innerHTML = dict[k];
+  });
+  document.documentElement.lang = lang === "en" ? "en" : "pt-BR";
+  $$(".lang button").forEach(function(b){
+    var on = b.getAttribute("data-lang") === lang;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  try { localStorage.setItem("bs-lang", lang); } catch(e){}
+}
+$$(".lang button").forEach(function(b){
+  b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); });
+});
+var CURLANG = "pt";
+try { if (localStorage.getItem("bs-lang") === "en") setLang("en"); } catch(e){}
+
+/* ═══════════ relógio (São Paulo) ═══════════ */
+(function(){
+  var el = $("#clock"); if(!el) return;
+  function tick(){
+    try{
+      el.textContent = new Intl.DateTimeFormat("pt-BR",{
+        timeZone:"America/Sao_Paulo", hour:"2-digit", minute:"2-digit", hour12:false
+      }).format(new Date());
+    }catch(e){ el.textContent = ""; }
+  }
+  tick(); setInterval(tick, 20000);
+})();
+
+/* ═══════════ scroll: UM listener, throttled por rAF ═══════════ */
+(function(){
+  var bar = $("#prog"), nav = $("#nav"), btt = $("#btt");
+  var ticking = false, docH = 0, wasStuck = null, wasTop = null;
+
+  function measure(){ docH = document.documentElement.scrollHeight - window.innerHeight; }
+
+  function frame(){
+    ticking = false;
+    var y = window.pageYOffset;
+    if(bar) bar.style.transform = "scaleX(" + (docH > 0 ? Math.min(y / docH, 1) : 0) + ")";
+    var stuck = y > 24;
+    if(nav && stuck !== wasStuck){ nav.classList.toggle("stuck", stuck); wasStuck = stuck; }
+    var top = y > 700;
+    if(btt && top !== wasTop){ btt.classList.toggle("on", top); wasTop = top; }
+  }
+  function onScroll(){ if(!ticking){ ticking = true; requestAnimationFrame(frame); } }
+
+  window.addEventListener("scroll", onScroll, {passive:true});
+  window.addEventListener("resize", function(){ measure(); onScroll(); }, {passive:true});
+  if(window.ResizeObserver){
+    try{ new ResizeObserver(measure).observe(document.body); }catch(e){}
+  }
+  measure(); frame();
+
+  if(btt) btt.addEventListener("click", function(){
+    window.scrollTo({ top:0, behavior: document.documentElement.classList.contains("no-motion") ? "auto" : "smooth" });
+  });
+})();
+
+/* ═══════════ scrollspy ═══════════ */
+(function(){
+  var links = $$(".nav-links a[href^='#']");
+  if(!links.length || !("IntersectionObserver" in window)) return;
+  var map = {};
+  links.forEach(function(a){
+    var id = a.getAttribute("href").slice(1);
+    var sec = document.getElementById(id);
+    if(sec) map[id] = a;
+  });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        links.forEach(function(a){ a.classList.remove("on"); });
+        if(map[e.target.id]) map[e.target.id].classList.add("on");
+      }
+    });
+  }, { rootMargin:"-45% 0px -50% 0px", threshold:0 });
+  Object.keys(map).forEach(function(id){ io.observe(document.getElementById(id)); });
+})();
+
+/* ═══════════ menu mobile ═══════════ */
+(function(){
+  var ham = $("#ham"), dr = $("#drawer"); if(!ham || !dr) return;
+  function close(){
+    ham.classList.remove("o"); dr.classList.remove("o");
+    ham.setAttribute("aria-expanded","false"); document.body.classList.remove("lock");
+  }
+  function open(){
+    ham.classList.add("o"); dr.classList.add("o");
+    ham.setAttribute("aria-expanded","true"); document.body.classList.add("lock");
+  }
+  ham.addEventListener("click", function(){
+    ham.classList.contains("o") ? close() : open();
+  });
+  $$("a", dr).forEach(function(a){ a.addEventListener("click", close); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape") close(); });
+  window.addEventListener("resize", function(){ if(window.innerWidth > 860) close(); });
+})();
+
+/* ═══════════ revelação ao rolar ═══════════ */
+(function(){
+  var els = $$(".rv");
+  if(!els.length) return;
+  if(!("IntersectionObserver" in window)){
+    els.forEach(function(el){ el.classList.add("in"); }); return;
+  }
+  /* delays calculados uma vez, fora do caminho crítico do scroll */
+  els.forEach(function(el){
+    var sibs = [], k = el.parentNode.children;
+    for(var j=0;j<k.length;j++) if(k[j].classList.contains("rv")) sibs.push(k[j]);
+    var i = sibs.indexOf(el);
+    if(i > 0) el.style.transitionDelay = (Math.min(i,4) * 0.07) + "s";
+  });
+  var io = new IntersectionObserver(function(entries){
+    for(var n=0;n<entries.length;n++){
+      var e = entries[n];
+      if(e.isIntersecting){
+        e.target.classList.add("in");
+        io.unobserve(e.target);
+        (function(t){ setTimeout(function(){ t.classList.add("done"); t.style.transitionDelay=""; }, 900); })(e.target);
+      }
+    }
+  }, { rootMargin:"0px 0px -8% 0px", threshold:0.06 });
+  els.forEach(function(el){ io.observe(el); });
+})();
+
+/* ═══════════ contadores ═══════════ */
+(function(){
+  var els = $$(".cnt");
+  if(!els.length) return;
+  var reduce = document.documentElement.classList.contains("no-motion");
+  function run(el){
+    var to = parseInt(el.getAttribute("data-to"), 10) || 0;
+    if(reduce){ el.textContent = to.toLocaleString(CURLANG === "en" ? "en-US" : "pt-BR"); return; }
+    var start = null, dur = 1500;
+    function step(ts){
+      if(!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(to * eased).toLocaleString(CURLANG === "en" ? "en-US" : "pt-BR");
+      if(p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  if(!("IntersectionObserver" in window)){ els.forEach(run); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ run(e.target); io.unobserve(e.target); }
+    });
+  }, { threshold:0.4 });
+  els.forEach(function(el){ io.observe(el); });
+})();
+
+/* ═══════════ remove o boot do DOM ═══════════ */
+(function(){
+  var boot = $("#boot"); if(!boot) return;
+  var kill = function(){ if(boot && boot.parentNode) boot.parentNode.removeChild(boot); };
+  if(document.documentElement.classList.contains("no-motion")){ kill(); return; }
+  boot.addEventListener("animationend", function(e){ if(e.animationName === "bootOut") kill(); });
+  setTimeout(kill, 4200);
+})();
+
+})();
+</script>
+</body>
+</html>
